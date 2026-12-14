@@ -1,5 +1,7 @@
 """Transporte HTTP local compartido. Cada dominio abre únicamente su propia base."""
 import os
+import signal
+import sys
 import threading
 import time
 from http.client import HTTPConnection, HTTPException
@@ -14,6 +16,7 @@ ROOT = Path(__file__).resolve().parent
 ASSETS = {"index.html": "text/html", "app.js": "text/javascript", "style.css": "text/css"}
 
 DATA = Path(os.environ.get("BRISA_DATA", ROOT / "data"))
+CONTAINER = os.environ.get("BRISA_CONTAINER") == "1"
 SERVICES = ("gateway", "customers", "inventory", "sales")
 
 
@@ -41,7 +44,7 @@ def name(value):
 
 
 def call(service, path, data=None, key=None):
-    conn = HTTPConnection("127.0.0.1", port(service), timeout=8 if service == "sales" else 3)
+    conn = HTTPConnection(service if CONTAINER else "127.0.0.1", port(service), timeout=8 if service == "sales" else 3)
     headers = {"Content-Type": "application/json"}
     if key is not None:
         headers["Idempotency-Key"] = key
@@ -91,7 +94,10 @@ class Handler(BaseHTTPRequestHandler):
     def handle_request(self):
         host = self.headers.get("Host")
         port = self.server.server_port
-        if host not in (f"127.0.0.1:{port}", f"localhost:{port}") or (
+        allowed = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        if CONTAINER and self.server.service != "gateway":
+            allowed.add(f"{self.server.service}:{port}")
+        if host not in allowed or (
             self.headers.get("Origin", f"http://{host}") != f"http://{host}"
         ):
             raise Problem(403, "Origen no permitido.")
@@ -144,7 +150,11 @@ def retry_loop(database, recover):
 
 
 def run(service, schema, handle, recover=None):
-    with ThreadingHTTPServer(("127.0.0.1", port(service)), Handler) as server:
+    if CONTAINER:
+        # Python runs as PID 1. Handle the stop signal explicitly.
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    bind = "0.0.0.0" if CONTAINER else "127.0.0.1"
+    with ThreadingHTTPServer((bind, port(service)), Handler) as server:
         server.service = service
         server.dispatch = handle
         server.database = None
@@ -155,5 +165,5 @@ def run(service, schema, handle, recover=None):
                 db.executescript(schema)
             if recover:
                 threading.Thread(target=retry_loop, args=(server.database, recover), daemon=True).start()
-        print(f"{service} http://127.0.0.1:{port(service)}", flush=True)
+        print(f"{service} http://{bind}:{port(service)}", flush=True)
         server.serve_forever()

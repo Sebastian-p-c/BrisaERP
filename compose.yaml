@@ -1,0 +1,60 @@
+name: brisaerp
+
+x-runtime: &runtime
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  networks: [backend]
+
+services:
+  customers:
+    <<: *runtime
+    build:
+      context: .
+      dockerfile: docker/customers.Dockerfile
+    volumes:
+      - customers-data:/data
+
+  inventory:
+    <<: *runtime
+    build:
+      context: .
+      dockerfile: docker/inventory.Dockerfile
+    volumes:
+      - inventory-data:/data
+
+  sales:
+    <<: *runtime
+    build:
+      context: .
+      dockerfile: docker/sales.Dockerfile
+    volumes:
+      - sales-data:/data
+    depends_on:
+      customers:
+        condition: service_healthy
+      inventory:
+        condition: service_healthy
+
+  gateway:
+    <<: *runtime
+    build:
+      context: .
+      dockerfile: docker/gateway.Dockerfile
+    networks: [edge, backend]
+    ports:
+      - "127.0.0.1:8765:8765"
+    depends_on:
+      sales:
+        condition: service_healthy
+
+networks:
+  edge: {}
+  backend:
+    internal: true
+
+volumes:
+  customers-data:
+  inventory-data:
+  sales-data:

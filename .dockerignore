@@ -1,0 +1,11 @@
+**
+!common.py
+!customers.py
+!inventory.py
+!sales.py
+!gateway.py
+!index.html
+!app.js
+!style.css
+!docker/
+!docker/*.Dockerfile
