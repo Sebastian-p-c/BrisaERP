@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Brisa ERP · Panel de gestión</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand">
+    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+      <rect width="36" height="36" rx="11" fill="#79eed4"/>
+      <path d="M6 15 Q11 8 18 13 T30 11 M6 23 Q11 16 18 21 T30 19" stroke="#132d33" stroke-width="3.5" fill="none"/>
+    </svg>
+    Brisa <span>ERP</span>
+  </div>
+  <span>Local · CLP</span>
+</div></header>
+<main class="wrap">
+  <div class="bar">
+    <h1>Resumen general</h1>
+    <button data-open="sales" disabled>＋ Nueva venta</button>
+  </div>
+  <p id="status" role="status">Cargando datos…</p>
+  <button id="retry" hidden>Reintentar</button>
+  <div class="grid">
+    <article class="highlight">Ventas acumuladas<strong id="revenue">—</strong><small id="count">Historial completo</small></article>
+    <article>Inventario<strong id="units">—</strong><small>Unidades disponibles</small></article>
+    <article>Clientes<strong id="people">—</strong><small>Clientes registrados</small></article>
+  </div>
+  <section>
+    <div class="bar"><h2>Historial de ventas</h2><button class="secondary" id="refresh">Actualizar</button></div>
+    <div class="scroll"><table aria-label="Historial de ventas">
+      <thead><tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Unidades</th><th>Total</th></tr></thead>
+      <tbody id="history"></tbody>
+    </table></div>
+  </section>
+  <div class="columns">
+    <section>
+      <div class="bar"><h2>Productos</h2><button class="secondary" data-open="products" disabled>＋ Producto</button></div>
+      <div class="scroll"><table aria-label="Productos">
+        <thead><tr><th>Nombre</th><th>Precio</th><th>Stock</th></tr></thead>
+        <tbody id="products-list"></tbody>
+      </table></div>
+    </section>
+    <section>
+      <div class="bar"><h2>Clientes</h2><button class="secondary" data-open="customers" disabled>＋ Cliente</button></div>
+      <div class="scroll"><table aria-label="Clientes">
+        <thead><tr><th>Nombre</th><th>ID</th></tr></thead>
+        <tbody id="customers-list"></tbody>
+      </table></div>
+    </section>
+  </div>
+</main>
+<dialog aria-labelledby="title">
+  <div class="bar"><h2 id="title"></h2><button class="secondary" aria-label="Cerrar" id="close">✕</button></div>
+  <form id="customers" aria-label="Nuevo cliente">
+    <label>Nombre del cliente<input name="name" required maxlength="120" pattern=".*\S.*"></label>
+    <button>Guardar cliente</button>
+  </form>
+  <form id="products" aria-label="Nuevo producto">
+    <label>Nombre del producto<input name="name" required maxlength="120" pattern=".*\S.*"></label>
+    <label>Precio unitario (CLP)<input type="number" name="price" max="9000000000" required min="1"></label>
+    <label>Stock inicial<input type="number" name="stock" max="1000000" required min="0"></label>
+    <button>Guardar producto</button>
+  </form>
+  <form id="sales" aria-label="Nueva venta">
+    <label>Cliente<select name="customer_id" required></select></label>
+    <label>Producto<select name="product_id" required></select></label>
+    <label>Unidades<input type="number" name="quantity" required min="1" value="1"></label>
+    <output></output>
+    <button>Registrar venta</button>
+  </form>
+  <p role="alert" id="error"></p>
+</dialog>
+</body>
+</html>

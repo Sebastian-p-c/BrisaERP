@@ -1,0 +1,48 @@
+* {box-sizing: border-box}
+body {margin: 0; background: #f3f6f6; color: #143339; font: 16px/1.5 system-ui, sans-serif}
+.wrap {width: min(1120px, 92%); margin: auto}
+header {background: #132d33; color: white; padding: 18px 0; margin-bottom: 36px; font-size: .88rem}
+.bar, .brand {display: flex; align-items: center; gap: 10px}
+.bar {justify-content: space-between; flex-wrap: wrap}
+.brand {font-size: 1.28rem; font-weight: 750; letter-spacing: -.04em}
+.brand span {font-weight: 400; color: #79eed4; margin-left: -6px}
+h1, h2 {letter-spacing: -.035em; margin: 0}
+h1 {font-size: clamp(1.55rem, 3vw, 2rem)}
+h2 {font-size: 1.12rem}
+button, input, select {font: inherit; border: 1px solid #acbdbf; border-radius: 9px; padding: 10px 14px}
+button {color: white; background: #076b60; border: none; cursor: pointer; font-size: .93rem; font-weight: 600}
+.secondary {background: #e5f5f1; color: #065d55; font-size: .85rem}
+button:disabled {opacity: .55; cursor: default}
+button:enabled:hover {filter: brightness(.9)}
+:focus-visible {outline: 3px solid #2971d2; outline-offset: 2px}
+.grid, .columns {display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; margin: 24px 0}
+.columns {grid-template-columns: minmax(0,3fr) minmax(0,2fr); margin-bottom: 64px}
+article, section, dialog {border: 1px solid #dce5e4; border-radius: 16px; background: white; box-shadow: 0 3px 8px #15303805}
+article {padding: 22px; color: #456165; font-weight: 550}
+strong {display: block; color: #142f34; font-size: 2rem; letter-spacing: -.04em; margin: 5px 0; overflow-wrap: anywhere}
+small {font-weight: 400}
+.highlight {background: #124946; color: #ddf6f3}
+.highlight strong {color: #83f3da}
+section {overflow: hidden}
+section .bar {padding: 17px 20px}
+.scroll {overflow: auto; max-height: 360px}
+table {width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem; font-variant-numeric: tabular-nums}
+th, td {padding: 13px 20px; border-top: 1px solid #e7eeee}
+td {overflow-wrap: anywhere; min-width: 95px}
+th {position: sticky; top: 0; background: #f7fafa; color: #476165; font-size: .8rem}
+th:last-child, td:last-child {text-align: right; font-weight: 600}
+td.empty {padding: 32px 16px; text-align: center; font-weight: 400; color: #537075}
+dialog {width: min(420px,94%); color: inherit; padding: 24px}
+dialog::backdrop {background: #102e3470}
+label, input, select, output, form button {display: block; width: 100%; margin-top: 16px}
+input, select {margin-top: 5px}
+#error {color: #a02128}
+p:empty {margin: 0}
+@media (max-width: 760px) {
+  .columns, .grid {grid-template-columns: 1fr; gap: 12px}
+  article {display: flow-root; padding: 14px 18px}
+  strong {float: right; margin: 0; font-size: 1.5rem; max-width: 62%}
+  small {display: block}
+  header {margin-bottom: 22px}
+  th, td {padding: 12px}
+}
