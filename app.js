@@ -8,6 +8,36 @@ const currency = new Intl.NumberFormat('es-CL', {style: 'currency', currency: 'C
 const money = amount => currency.format(amount);
 let products = [];
 let saving = false;
+const pendingKey = 'brisa.pendingSale';
+const resume = $('#resume');
+resume.hidden = !sessionStorage.getItem(pendingKey);
+
+// La clave y los campos originales sobreviven una recarga en esta pestaña.
+async function submitSale(operation) {
+  sessionStorage.setItem(pendingKey, JSON.stringify(operation));
+  resume.disabled = true;
+  let message = 'Venta sin confirmar. Reintenta la misma operación con el botón de venta pendiente.';
+  try {
+    const response = await fetch('/api/sales', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'Idempotency-Key': operation.key},
+      body: JSON.stringify(operation.body)
+    });
+    if (response.status === 201 || [400, 404, 409].includes(response.status)) {
+      message = response.ok ? 'Venta confirmada.' : (await response.json()).error;
+      sessionStorage.removeItem(pendingKey);
+    }
+  } catch {
+    // Una respuesta perdida no implica que se haya cancelado la venta.
+  }
+  resume.hidden = !sessionStorage.getItem(pendingKey);
+  sale.reset();
+  dialog.close();
+  await refresh(message);
+  resume.disabled = false;
+}
+
+resume.onclick = () => submitSale(JSON.parse(sessionStorage.getItem(pendingKey)));
 
 function rows(selector, data, empty) {
   const body = $(selector);
@@ -62,7 +92,7 @@ async function refresh(message = '') {
     render(await response.json());
     $('#status').textContent = message;
     actions.forEach(button => button.disabled = false);
-    $('[data-open="sales"]').disabled = !sale.elements.customer_id.length || !sale.elements.product_id.length;
+    $('[data-open="sales"]').disabled = !resume.hidden || !sale.elements.customer_id.length || !sale.elements.product_id.length;
   } catch {
     $('#status').textContent = message + ' No se pudieron actualizar los datos. Revisa el servidor local.';
     $('#retry').hidden = false;
@@ -93,6 +123,10 @@ for (const form of document.forms) {
     $('#error').textContent = '';
     for (const control of dialog.querySelectorAll('input, select, button')) control.disabled = true;
     try {
+      if (form === sale) {
+        await submitSale({key: crypto.randomUUID(), body});
+        return;
+      }
       const response = await fetch('/api/' + form.id, {
         method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
       });
